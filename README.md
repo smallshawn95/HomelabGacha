@@ -75,7 +75,7 @@ HomelabGacha/
 ├── Views/ContentView.swift       // 主畫面、篩選、隨機抽卡
 ├── Views/ServiceCard.swift       // 服務卡片
 ├── Views/TerminalLogView.swift   // 部署動畫
-├── Views/TerminalStyle.swift     // 終端機配色與游標
+├── Views/DockerTheme.swift       // Docker Desktop 配色、狀態燈號與鯨魚圖示
 └── Assets.xcassets               // 服務 Logo
 ```
 
@@ -87,3 +87,5 @@ HomelabGacha/
 ## 🙏 圖片來源
 
 服務 Logo 取自 [homarr-labs/dashboard-icons](https://github.com/homarr-labs/dashboard-icons)，各 Logo 的商標權屬於對應的專案，本作品僅作課程練習使用。
+
+Docker 鯨魚圖示取自 [Simple Icons](https://simpleicons.org/)（CC0），Docker 商標屬於 Docker, Inc.；介面配色參考 Docker Desktop 深色主題。

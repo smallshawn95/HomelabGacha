@@ -16,7 +16,7 @@ struct ContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 20) {
                 header
                 filter
                 result
@@ -24,7 +24,7 @@ struct ContentView: View {
             .padding(20)
         }
         .scrollIndicators(.hidden)
-        .background(Terminal.background.ignoresSafeArea())
+        .background(Theme.background.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { deployButton }
         .sensoryFeedback(.success, trigger: current?.id) { _, new in new != nil }
     }
@@ -35,47 +35,49 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Text("~/homelab $")
-                    .foregroundStyle(Terminal.green)
+                    .foregroundStyle(Theme.running)
                 Text("今天架什麼？")
                     .foregroundStyle(.white)
-                BlinkingCursor()
+                BlinkingCursor(color: Theme.running, height: 20)
             }
-            .font(Terminal.mono(.title2, weight: .bold))
+            .font(Theme.mono(.title2, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
 
-            Text("按下 docker run，隨機抽一個自架服務")
+            Text("Containers · 隨機部署一個自架服務")
                 .font(.subheadline)
-                .foregroundStyle(Terminal.dim)
+                .foregroundStyle(Theme.secondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
 
     private var filter: some View {
-        HStack {
-            Text("分類")
-                .font(Terminal.mono(.callout, weight: .semibold))
-                .foregroundStyle(Terminal.dim)
+        HStack(spacing: 10) {
+            Image(systemName: "line.3.horizontal.decrease")
+                .foregroundStyle(Theme.secondary)
 
             Picker("分類", selection: $selectedCategory) {
-                Text("全部").tag(ServiceCategory?.none)
+                Text("全部分類").tag(ServiceCategory?.none)
                 ForEach(ServiceCategory.allCases) { category in
                     Label(category.rawValue, systemImage: category.symbol)
                         .tag(Optional(category))
                 }
             }
             .pickerStyle(.menu)
-            .tint(selectedCategory?.color ?? Terminal.green)
+            .tint(.white)
             .disabled(isDeploying)
 
             Spacer()
 
-            Text("共 \(pool.count) 個服務")
-                .font(Terminal.mono(.caption))
-                .foregroundStyle(Terminal.dim)
+            Text("\(pool.count) images")
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(Terminal.panel, in: RoundedRectangle(cornerRadius: 12))
+        .padding(.vertical, 6)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.border))
     }
 
     @ViewBuilder
@@ -86,7 +88,7 @@ struct ContentView: View {
         } else if let current {
             ServiceCard(service: current)
                 .id(current.id)
-                .transition(.scale(scale: 0.85).combined(with: .opacity))
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
         } else {
             placeholder
                 .transition(.opacity)
@@ -94,44 +96,44 @@ struct ContentView: View {
     }
 
     private var placeholder: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "shippingbox.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Terminal.green)
-            Text("還沒有部署任何服務")
+        VStack(spacing: 14) {
+            DockerIcon(size: 64)
+                .foregroundStyle(Theme.secondary.opacity(0.6))
+            Text("還沒有執行中的容器")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("按下方的 docker run 抽出今天要架的服務")
+            Text("按下方的 docker run，抽出今天要架的服務")
                 .font(.callout)
-                .foregroundStyle(Terminal.dim)
+                .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 60)
-        .background(Terminal.panel, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(Terminal.border, style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-        )
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
     }
 
     private var deployButton: some View {
         Button(action: deploy) {
             HStack(spacing: 10) {
-                Image(systemName: isDeploying ? "hourglass" : "dice.fill")
-                    .contentTransition(.symbolEffect(.replace))
+                if isDeploying {
+                    ProgressView()
+                        .tint(.white)
+                } else {
+                    DockerIcon(size: 24)
+                }
                 Text(isDeploying ? "部署中..." : "docker run")
-                    .font(Terminal.mono(.headline, weight: .bold))
+                    .font(Theme.mono(.headline, weight: .bold))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .foregroundStyle(.black)
-            .background(Terminal.green.opacity(isDeploying ? 0.5 : 1), in: RoundedRectangle(cornerRadius: 16))
+            .foregroundStyle(.white)
+            .background(Theme.dockerBlue.opacity(isDeploying ? 0.6 : 1), in: RoundedRectangle(cornerRadius: 12))
         }
         .disabled(isDeploying || pool.isEmpty)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(Terminal.background.opacity(0.95))
+        .background(Theme.background.opacity(0.95))
         .accessibilityLabel("隨機抽一個服務")
     }
 

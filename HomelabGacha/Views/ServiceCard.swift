@@ -1,61 +1,75 @@
 import SwiftUI
 import UIKit
 
-/// 抽出來的服務卡片。
+/// 抽出來的服務卡片，外觀仿 Docker Desktop 的容器詳細資訊。
 struct ServiceCard: View {
     let service: HomelabService
     @State private var copied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             header
+                .padding(16)
 
-            Text(service.tagline)
-                .font(.title3.bold())
-                .foregroundStyle(.white)
+            Divider().overlay(Theme.border)
 
-            Text(service.description)
-                .font(.callout)
-                .foregroundStyle(Terminal.dim)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(service.tagline)
+                    .font(.title3.bold())
+                    .foregroundStyle(.white)
 
-            Label("Port \(String(service.port))", systemImage: "point.3.connected.trianglepath.dotted")
-                .font(Terminal.mono(.callout, weight: .semibold))
-                .foregroundStyle(service.category.color)
+                Text(service.description)
+                    .font(.callout)
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-            commandBlock
+                infoRow(title: "Port(s)") {
+                    Text("\(String(service.port)):\(String(service.port))")
+                        .foregroundStyle(Theme.linkBlue)
+                        .underline()
+                }
+                infoRow(title: "Image") {
+                    Text(service.image)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
 
-            Link(destination: service.githubURL) {
-                Label("在 GitHub 查看", systemImage: "arrow.up.right.square")
-                    .font(.callout.weight(.semibold))
+                commandBlock
+
+                Link(destination: service.githubURL) {
+                    Label("在 GitHub 查看", systemImage: "arrow.up.right.square")
+                        .font(.callout.weight(.semibold))
+                }
+                .tint(Theme.linkBlue)
             }
-            .tint(service.category.color)
+            .padding(16)
         }
-        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Terminal.panel, in: RoundedRectangle(cornerRadius: 20))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20)
-                .stroke(service.category.color.opacity(0.6), lineWidth: 1.5)
-        )
-        .shadow(color: service.category.color.opacity(0.25), radius: 16)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
     }
 
     private var header: some View {
-        HStack(spacing: 16) {
+        HStack(alignment: .top, spacing: 14) {
             logo
-                .frame(width: 64, height: 64)
+                .frame(width: 56, height: 56)
+                .padding(6)
+                .background(Theme.panelRaised, in: RoundedRectangle(cornerRadius: 10))
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text(service.name)
-                    .font(.title.bold())
+                    .font(.title2.bold())
                     .foregroundStyle(.white)
-                Text(service.category.rawValue)
-                    .font(.caption.weight(.bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(service.category.color.opacity(0.2), in: Capsule())
-                    .foregroundStyle(service.category.color)
+                HStack(spacing: 8) {
+                    StatusBadge(text: "Running", color: Theme.running)
+                    Text(service.category.rawValue)
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(service.category.color.opacity(0.15), in: Capsule())
+                        .foregroundStyle(service.category.color)
+                }
             }
         }
     }
@@ -69,18 +83,29 @@ struct ServiceCard: View {
                 .accessibilityLabel("\(service.name) Logo")
         } else {
             Image(systemName: service.category.symbol)
-                .font(.system(size: 36))
+                .font(.system(size: 32))
                 .foregroundStyle(service.category.color)
                 .accessibilityHidden(true)
+        }
+    }
+
+    private func infoRow<Value: View>(title: String, @ViewBuilder value: () -> Value) -> some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .font(.footnote)
+                .foregroundStyle(Theme.secondary)
+                .frame(width: 60, alignment: .leading)
+            value()
+                .font(Theme.mono(.footnote, weight: .medium))
         }
     }
 
     private var commandBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("$ 部署指令")
-                    .font(Terminal.mono(.caption, weight: .bold))
-                    .foregroundStyle(Terminal.green)
+                Text("部署指令")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.secondary)
                 Spacer()
                 Button {
                     UIPasteboard.general.string = service.dockerCommand
@@ -94,25 +119,26 @@ struct ServiceCard: View {
                         .font(.caption.weight(.semibold))
                         .contentTransition(.symbolEffect(.replace))
                 }
-                .tint(Terminal.green)
+                .tint(Theme.linkBlue)
                 .sensoryFeedback(.success, trigger: copied) { _, new in new }
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(service.dockerCommand)
-                    .font(Terminal.mono(.caption))
+                    .font(Theme.mono(.caption))
                     .foregroundStyle(.white.opacity(0.9))
                     .textSelection(.enabled)
                     .fixedSize()
             }
         }
-        .padding(14)
-        .background(Color.black.opacity(0.45), in: RoundedRectangle(cornerRadius: 12))
+        .padding(12)
+        .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.border))
     }
 }
 
 #Preview {
     ServiceCard(service: ServiceData.services[0])
         .padding()
-        .background(Terminal.background)
+        .background(Theme.background)
 }

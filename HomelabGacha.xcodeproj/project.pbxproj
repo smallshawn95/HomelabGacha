@@ -10,8 +10,8 @@
         4B6C00000000000000000041 /* HomelabService.swift */ = {isa = PBXBuildFile; fileRef = 4B6C00000000000000000021; };
         4B6C00000000000000000022 /* ServiceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceData.swift; sourceTree = "<group>"; };
         4B6C00000000000000000042 /* ServiceData.swift */ = {isa = PBXBuildFile; fileRef = 4B6C00000000000000000022; };
-        4B6C00000000000000000023 /* TerminalStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalStyle.swift; sourceTree = "<group>"; };
-        4B6C00000000000000000043 /* TerminalStyle.swift */ = {isa = PBXBuildFile; fileRef = 4B6C00000000000000000023; };
+        4B6C00000000000000000023 /* DockerTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockerTheme.swift; sourceTree = "<group>"; };
+        4B6C00000000000000000043 /* DockerTheme.swift */ = {isa = PBXBuildFile; fileRef = 4B6C00000000000000000023; };
         4B6C00000000000000000024 /* TerminalLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalLogView.swift; sourceTree = "<group>"; };
         4B6C00000000000000000044 /* TerminalLogView.swift */ = {isa = PBXBuildFile; fileRef = 4B6C00000000000000000024; };
         4B6C00000000000000000025 /* ServiceCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceCard.swift; sourceTree = "<group>"; };
